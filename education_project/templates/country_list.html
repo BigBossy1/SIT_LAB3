@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+
+{% block title %}Все страны - Данные об образовании{% endblock %}
+
+{% block content %}
+<h1>🌍 Все страны в базе данных</h1>
+
+<div style="margin: 20px 0;">
+    <form method="get" action="">
+        <input type="text" name="search" value="{{ search_query }}" 
+               placeholder="Поиск по названию или коду страны..." 
+               style="padding: 10px; width: 300px;">
+        <button type="submit" class="btn">🔍 Поиск</button>
+        {% if search_query %}
+        <a href="/countries/" class="btn">Очистить</a>
+        {% endif %}
+    </form>
+</div>
+
+<p>Найдено: {{ page_obj.paginator.count }} стран</p>
+
+<table>
+    <thead>
+        <tr>
+            <th>Страна</th>
+            <th>Код</th>
+            <th>Последний год</th>
+            <th>Образование (%)</th>
+            <th>Среднее</th>
+            <th>Годы данных</th>
+            <th>Детали</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for item in page_obj %}
+        <tr>
+            <td>{{ item.country.name }}</td>
+            <td>{{ item.country.code|default:"—" }}</td>
+
+            {% if item.latest %}
+            <td>{{ item.latest.year }}</td>
+            <td class="{% if item.latest.some_education >= 90 %}success{% elif item.latest.some_education >= 70 %}info{% elif item.latest.some_education >= 50 %}warning{% else %}danger{% endif %}">
+                {{ item.latest.some_education|floatformat:1 }}
+            </td>
+            <td>{{ item.stats.avg_education|floatformat:1 }}</td>
+            <td>{{ item.stats.records_count }}</td>
+            {% else %}
+            <td colspan="4" style="text-align: center; color: #999;">Нет данных</td>
+            {% endif %}
+
+            <td>
+                <a href="/countries/{{ item.country.id }}/"
+                   class="btn" style="padding: 5px 10px; font-size: 0.9em;">
+                    Подробнее
+                </a>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<div style="margin-top: 20px; text-align: center;">
+    {% if page_obj.has_previous %}
+        <a href="?page=1{% if search_query %}&search={{ search_query }}{% endif %}" class="btn">Первая</a>
+        <a href="?page={{ page_obj.previous_page_number }}{% if search_query %}&search={{ search_query }}{% endif %}" class="btn">←</a>
+    {% endif %}
+    
+    <span style="margin: 0 15px;">
+        Страница {{ page_obj.number }} из {{ page_obj.paginator.num_pages }}
+    </span>
+    
+    {% if page_obj.has_next %}
+        <a href="?page={{ page_obj.next_page_number }}{% if search_query %}&search={{ search_query }}{% endif %}" class="btn">→</a>
+        <a href="?page={{ page_obj.paginator.num_pages }}{% if search_query %}&search={{ search_query }}{% endif %}" class="btn">Последняя</a>
+    {% endif %}
+</div>
+{% endblock %}

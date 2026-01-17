@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h2>Статистика</h2>
+<div class="stats-grid">
+    <div class="stat-card">
+        <h3>📁 Всего стран</h3>
+        <div class="stat-number">{{ total_countries }}</div>
+        <p>в базе данных</p>
+    </div>
+
+    <div class="stat-card">
+        <h3>📊 Записей</h3>
+        <div class="stat-number">{{ total_records }}</div>
+        <p>исторических данных</p>
+    </div>
+
+    <div class="stat-card">
+        <h3>📅 Годов данных</h3>
+        <div class="stat-number">{{ years_available }}</div>
+        <p>с 1820 по 2020</p>
+    </div>
+</div>
+
+<h2>🌍 Статистика по регионам (2020)</h2>
+<table>
+    <thead>
+        <tr>
+            <th>Регион</th>
+            <th>С образованием (%)</th>
+            <th>Без образования (%)</th>
+            <th>Прогресс</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for region in region_stats %}
+        <tr>
+            <td>{{ region.name }}</td>
+            <td class="{% if region.education >= 90 %}success{% elif region.education >= 70 %}info{% else %}warning{% endif %}">
+                {{ region.education|floatformat:1 }}
+            </td>
+            <td>{{ region.no_education|floatformat:1 }}</td>
+            <td>
+                {% if region.education >= 95 %} ✅ Высокий
+                {% elif region.education >= 80 %} 👍 Хороший
+                {% elif region.education >= 60 %} ⚠️ Средний
+                {% else %} 🔴 Низкий
+                {% endif %}
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 30px; margin-top: 40px;">
+    <div>
+        <h2>🏆 Топ-10 стран (2020)</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>Страна</th>
+                    <th>Образование (%)</th>
+                    <th>Код</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for record in top_countries_2020 %}
+                <tr>
+                    <td>{{ record.country.name }}</td>
+                    <td class="success">{{ record.some_education|floatformat:1 }}</td>
+                    <td>{{ record.country.code }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div>
+        <h2>⚠️ Страны с низким образованием (2020)</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>Страна</th>
+                    <th>Образование (%)</th>
+                    <th>Код</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for record in bottom_countries_2020 %}
+                <tr>
+                    <td>{{ record.country.name }}</td>
+                    <td class="danger">{{ record.some_education|floatformat:1 }}</td>
+                    <td>{{ record.country.code }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

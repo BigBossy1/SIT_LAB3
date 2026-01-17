@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+
+{% block title %}{{ country.name }} - Данные об образовании{% endblock %}
+
+{% block content %}
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px;">
+    <div>
+        <h1>{{ country.name }}</h1>
+        <p style="color: #666;">
+            {% if country.code %}
+            Код: {{ country.code }} |
+            {% endif %}
+            Данные за период: {{ years_span }}
+        </p>
+    </div>
+    <a href="/countries/" class="btn">← Назад к списку</a>
+</div>
+
+<div style="margin: 20px 0;">
+    <a href="{% url 'education_record_create_for_country' country.id %}" class="btn">
+        ➕ Добавить запись для этой страны
+    </a>
+    <a href="{% url 'country_update' country.id %}" class="btn">
+        ✏️ Редактировать страну
+    </a>
+    <a href="{% url 'country_delete' country.id %}" class="btn btn-danger">
+        🗑️ Удалить страну
+    </a>
+</div>
+
+{% if error %}
+<div style="background-color: #ffebee; color: #c62828; padding: 15px; border-radius: 5px;">
+    {{ error }}
+</div>
+{% else %}
+<div class="stats-grid">
+    <div class="stat-card">
+        <h3>📊 Среднее образование</h3>
+        <div class="stat-number">{{ stats.avg_education|floatformat:1 }}%</div>
+        <p>за весь период</p>
+    </div>
+
+    <div class="stat-card">
+        <h3>🏆 Максимальное</h3>
+        <div class="stat-number">{{ stats.max_education|floatformat:1 }}%</div>
+        <p>в {{ stats.last_year }} году</p>
+    </div>
+
+    <div class="stat-card">
+        <h3>⚠️ Минимальное</h3>
+        <div class="stat-number">{{ stats.min_education|floatformat:1 }}%</div>
+        <p>в {{ stats.first_year }} году</p>
+    </div>
+</div>
+
+<h2>Последние данные (5 лет)</h2>
+<table>
+    <thead>
+        <tr>
+            <th>Год</th>
+            <th>С образованием (%)</th>
+            <th>Без образования (%)</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for record in recent_records %}
+        <tr>
+            <td>{{ record.year }}</td>
+            <td class="{% if record.some_education >= 90 %}success{% elif record.some_education >= 70 %}info{% elif record.some_education >= 50 %}warning{% else %}danger{% endif %}">
+                {{ record.some_education|floatformat:1 }}
+            </td>
+            <td>{{ record.no_education|floatformat:1 }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<h2>Исторические данные (выборочно)</h2>
+<table>
+    <thead>
+        <tr>
+            <th>Год</th>
+            <th>С образованием (%)</th>
+            <th>Без образования (%)</th>
+            <th>Уровень</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for record in records %}
+        {% if record.year|divisibleby:20 or forloop.last or forloop.first %}
+        <tr>
+            <td>{{ record.year }}</td>
+            <td class="{% if record.some_education >= 90 %}success{% elif record.some_education >= 70 %}info{% elif record.some_education >= 50 %}warning{% else %}danger{% endif %}">
+                {{ record.some_education|floatformat:1 }}
+            </td>
+            <td>{{ record.no_education|floatformat:1 }}</td>
+            <td>
+                {% if record.some_education >= 95 %} ✅ Отлично
+                {% elif record.some_education >= 80 %} 👍 Хорошо
+                {% elif record.some_education >= 60 %} ⚠️ Средне
+                {% else %} 🔴 Низко
+                {% endif %}
+            </td>
+        </tr>
+        {% endif %}
+        {% endfor %}
+    </tbody>
+</table>
+{% endif %}
+{% endblock %}
